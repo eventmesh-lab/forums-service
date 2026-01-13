@@ -1,5 +1,4 @@
 using Microsoft.AspNetCore.Mvc;
-using System;
 using System.Threading.Tasks;
 using Application.Commands.PublicarComentario;
 using Application.Queries.GetHilosByForo;
@@ -33,9 +32,9 @@ namespace Api.Controllers
         [HttpGet]
         public async Task<IActionResult> GetComentariosByHilo(Guid hiloId, [FromQuery] int page = 1, [FromQuery] int pageSize = 10)
         {
-            var query = new GetHilosByForoQuery(hiloId, page, pageSize);
-            var result = await _mediator.Send(query);
-            return Ok(result);
+            // TODO: implementar query específica para comentarios por hilo.
+            // De momento se devuelve 501 para no romper compilación ni contratos.
+            return StatusCode(StatusCodes.Status501NotImplemented);
         }
 
         [HttpDelete("{id}")]
