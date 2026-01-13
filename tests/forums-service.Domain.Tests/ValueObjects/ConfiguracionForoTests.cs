@@ -1,5 +1,4 @@
 using System;
-using forums_service.Domain.ValueObjects;
 using Xunit;
 
 namespace forums_service.Domain.Tests.ValueObjects
