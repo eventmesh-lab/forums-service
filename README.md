@@ -1,74 +1,74 @@
-# Plantilla forums_service Hexagonal (dotnet)
+# Forums Service
 
-Plantilla para generar un microservicio con arquitectura Hexagonal (Ports & Adapters) en .NET.
+## Overview
 
-Estructura creada:
+The Forums Service is a microservice responsible for managing forums and communities for events, enabling interaction between attendees and organizers through discussion threads and comments. This document outlines the steps to develop the Forums Service, including setting up a MongoDB database in Docker, implementing domain logic, creating tests, and managing version control with Git.
 
-- src/
-  - forums_service.Domain/
-  - forums_service.Application/
-  - forums_service.Infrastructure/
-  - forums_service.Api/
-- tests/
-  - forums_service.Domain.Tests/
-  - forums_service.Application.Tests/
-  - forums_service.Infrastructure.IntegrationTests/
-- .template.config/template.json
+## Development Plan
 
-Cómo usar este repositorio como template
+### Step 1: Set Up MongoDB in Docker
+1. Create a `docker-compose.yml` file in the root directory with the following configuration:
+   - Define a MongoDB service with the necessary environment variables (e.g., `MONGO_INITDB_ROOT_USERNAME`, `MONGO_INITDB_ROOT_PASSWORD`).
+   - Map the MongoDB port (default 27017) to the host.
+2. Run the command `docker-compose up -d` to start the MongoDB container.
+3. Verify that MongoDB is running by connecting to it using a MongoDB client or command line.
 
-Hay dos formas comunes de usar este repo como plantilla:
+### Step 2: Initialize Git Repository
+1. Navigate to the root directory of the project.
+2. Run `git init` to initialize a new Git repository.
+3. Create a `.gitignore` file to exclude unnecessary files and directories (e.g., `node_modules`, `bin`, `obj`, `.env`).
+4. Commit the initial project structure with `git add .` and `git commit -m "Initial project structure"`.
 
-1) Usar el repositorio como "GitHub Template" (recomendado si publicas en GitHub):
-   - En GitHub configura el repositorio como "Template repository" (Settings → Template repository) o usa el botón "Use this template" para crear un nuevo repo basado en esta plantilla.
-   - Clona el repo resultante localmente y sigue la sección "Instalación local" abajo para instalar el template en tu máquina.
+### Step 3: Implement Domain Logic
+1. Navigate to the `src/Domain/Entities` directory.
+2. Implement the `Foro`, `HiloDiscusion`, and `Comentario` classes based on the domain model.
+3. Define the necessary properties and methods for each entity.
+4. Move to the `src/Domain/ValueObjects` directory and implement `ConfiguracionForo` and `Reaccion`.
+5. Create enums in `src/Domain/Enums` for `EstadoForo` and `TipoReaccion`.
+6. Implement domain events in `src/Domain/Events` for `ForoCreado`, `HiloPublicado`, and `ComentarioPublicado`.
 
-2) Instalación local directa (desarrollo / pruebas):
-   - Clona este repositorio y luego instala la plantilla desde la carpeta del repo:
+### Step 4: Create Application Logic
+1. Navigate to the `src/Application/Commands` directory.
+2. Implement command classes for creating forums, publishing threads, and posting comments.
+3. Create corresponding handlers and validators for each command.
+4. Move to the `src/Application/Queries` directory and implement query classes for retrieving forums and threads.
 
-```bash
-git clone https://github.com/<owner>/forums_service-hexagonal-template-.git
-cd forums_service-hexagonal-template-
-# Instalar la plantilla localmente (SDK moderno):
-dotnet new install .
-# Si ya la tienes instalada y quieres forzar la actualización:
-dotnet new install . --force
-```
+### Step 5: Set Up Infrastructure
+1. Navigate to the `src/Infrastructure/Persistence` directory.
+2. Implement `MongoDbContext` and `ForoRepository` for data access.
+3. Configure `MongoDbSettings` to read connection settings from `appsettings.json`.
+4. Implement messaging services in `src/Infrastructure/Messaging` for RabbitMQ communication.
 
-Ver las plantillas instaladas:
+### Step 6: Create API Endpoints
+1. Navigate to the `src/Api/Controllers` directory.
+2. Implement `ForosController`, `HilosController`, and `ComentariosController` to handle HTTP requests.
+3. Define endpoints for creating forums, publishing threads, and posting comments.
 
-```bash
-dotnet new list
-```
+### Step 7: Implement Middleware
+1. Create `ExceptionHandlingMiddleware` in `src/Api/Middlewares` to handle exceptions globally.
+2. Register the middleware in `Program.cs`.
 
-Generar un nuevo microservicio desde la plantilla
+### Step 8: Write Unit Tests
+1. Navigate to the `tests/Application.UnitTests` directory.
+2. Create unit tests for command handlers and validators.
+3. Move to `tests/Domain.UnitTests` and write tests for domain entities and value objects.
+4. In `tests/Infrastructure.IntegrationTests`, write integration tests for the repository and MongoDB interactions.
 
-```bash
-# Crea el microservicio (reemplaza "Orders" por el nombre que desees):
-dotnet new forums_service-hex -n forums-service -o ./forums-service --framework net8.0
+### Step 9: Run Tests
+1. Use a testing framework (e.g., xUnit) to run all tests and ensure they pass.
+2. Fix any issues that arise during testing.
 
-cd Orders
-dotnet restore
-dotnet build
-```
+### Step 10: Document the Project
+1. Update the `README.md` file with instructions on how to set up and run the project.
+2. Include details about the API endpoints, database setup, and testing instructions.
 
-Notas importantes
-- El template usa `forums_service` como `sourceName`; al generar el proyecto ese token se sustituye por el nombre que pases con `-n`.
-- Los .csproj contienen el token `net8.0` que se sustituye por el valor del parámetro `--framework` (por defecto `net8.0`).
-- Si la plantilla está instalada globalmente y haces cambios locales, reinstálala con `--force`.
+### Step 11: Version Control
+1. Commit changes regularly with meaningful messages (e.g., `git commit -m "Implemented forum creation logic"`).
+2. Push changes to a remote repository (e.g., GitHub) using `git push origin main`.
 
-Desinstalar la plantilla (opcional)
+### Step 12: Final Review and Deployment
+1. Review the entire codebase for consistency and best practices.
+2. Prepare the application for deployment by ensuring all configurations are set correctly.
+3. Deploy the application to a suitable environment (e.g., cloud service or local server).
 
-```bash
-# Si la instalaste desde una carpeta local, puedes desinstalar usando la misma ruta o el identificador usado al instalar.
-dotnet new uninstall /path/to/forums_service-hexagonal-template-
-# (o) desinstalar por paquete si lo subiste a un feed: dotnet new uninstall <package-or-feed>
-```
-
-Problemas comunes
-- Si ves errores al compilar la API relacionados con Swagger, asegúrate de restaurar paquetes; la plantilla incluye `Swashbuckle.AspNetCore` por defecto.
-- Si el comando `dotnet new forums_service-hex` no aparece tras instalar, ejecuta `dotnet new install . --force` y verifica con `dotnet new list`.
-
-¿Qué sigue?
-- Puedes solicitar que añada un `.sln` a la plantilla, workflows de CI (GitHub Actions) que verifiquen la generación y build, o parámetros adicionales para incluir EF Core / mensajería a la carta.
-
+By following this detailed plan, you will systematically develop the Forums Service microservice while ensuring proper setup, implementation, testing, and version control.
