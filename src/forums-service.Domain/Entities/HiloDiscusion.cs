@@ -1,68 +1,74 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using forums_service.Domain.Common;
+using forums_service.Domain.ValueObjects;
+using forums_service.Domain.Enums;
 
-public class HiloDiscusion : Entity
+namespace forums_service.Domain.Entities
 {
-    private const int TITULO_MIN_LENGTH = 3;
-    private const int TITULO_MAX_LENGTH = 200;
-    private const int CONTENIDO_MIN_LENGTH = 10;
-
-    public Guid Id { get; private set; }
-    public Guid AutorId { get; private set; }
-    public string Titulo { get; private set; }
-    public string Contenido { get; private set; }
-    public DateTime FechaPublicacion { get; private set; }
-    public DateTime? FechaEdicion { get; private set; }
-    public bool Destacado { get; private set; }
-    public bool Bloqueado { get; private set; }
-    public IReadOnlyList<Comentario> Comentarios { get; private set; }
-    public IReadOnlyList<Reaccion> Reacciones { get; private set; }
-
-    public HiloDiscusion(Guid autorId, string titulo, string contenido)
+    /// <summary>
+    /// Hilo de discusión dentro de un foro. Contiene comentarios y reacciones.
+    /// </summary>
+    public class HiloDiscusion : Entity
     {
-        if (autorId == Guid.Empty)
+        private const int TITULO_MIN_LENGTH = 3;
+        private const int TITULO_MAX_LENGTH = 200;
+        private const int CONTENIDO_MIN_LENGTH = 10;
+
+        public Guid AutorId { get; private set; }
+        public string Titulo { get; private set; }
+        public string Contenido { get; private set; }
+        public DateTime FechaPublicacion { get; private set; }
+        public DateTime? FechaEdicion { get; private set; }
+        public bool Destacado { get; private set; }
+        public bool Bloqueado { get; private set; }
+        public IReadOnlyList<Comentario> Comentarios { get; private set; }
+        public IReadOnlyList<Reaccion> Reacciones { get; private set; }
+
+        public HiloDiscusion(Guid autorId, string titulo, string contenido)
         {
-            throw new ArgumentException("El ID del autor no puede estar vacío.", nameof(autorId));
+            if (autorId == Guid.Empty)
+            {
+                throw new ArgumentException("El ID del autor no puede estar vacío.", nameof(autorId));
+            }
+
+            if (string.IsNullOrWhiteSpace(titulo))
+            {
+                throw new ArgumentException("El título del hilo no puede estar vacío.", nameof(titulo));
+            }
+
+            if (titulo.Trim().Length < TITULO_MIN_LENGTH)
+            {
+                throw new ArgumentException($"El título del hilo debe tener al menos {TITULO_MIN_LENGTH} caracteres.", nameof(titulo));
+            }
+
+            if (titulo.Trim().Length > TITULO_MAX_LENGTH)
+            {
+                throw new ArgumentException($"El título del hilo no puede exceder {TITULO_MAX_LENGTH} caracteres.", nameof(titulo));
+            }
+
+            if (string.IsNullOrWhiteSpace(contenido))
+            {
+                throw new ArgumentException("El contenido del hilo no puede estar vacío.", nameof(contenido));
+            }
+
+            if (contenido.Trim().Length < CONTENIDO_MIN_LENGTH)
+            {
+                throw new ArgumentException($"El contenido del hilo debe tener al menos {CONTENIDO_MIN_LENGTH} caracteres.", nameof(contenido));
+            }
+
+            AutorId = autorId;
+            Titulo = titulo.Trim();
+            Contenido = contenido.Trim();
+            FechaPublicacion = DateTime.UtcNow;
+            Comentarios = new List<Comentario>();
+            Reacciones = new List<Reaccion>();
+            Destacado = false;
+            Bloqueado = false;
         }
 
-        if (string.IsNullOrWhiteSpace(titulo))
-        {
-            throw new ArgumentException("El título del hilo no puede estar vacío.", nameof(titulo));
-        }
-
-        if (titulo.Trim().Length < TITULO_MIN_LENGTH)
-        {
-            throw new ArgumentException($"El título del hilo debe tener al menos {TITULO_MIN_LENGTH} caracteres.", nameof(titulo));
-        }
-
-        if (titulo.Trim().Length > TITULO_MAX_LENGTH)
-        {
-            throw new ArgumentException($"El título del hilo no puede exceder {TITULO_MAX_LENGTH} caracteres.", nameof(titulo));
-        }
-
-        if (string.IsNullOrWhiteSpace(contenido))
-        {
-            throw new ArgumentException("El contenido del hilo no puede estar vacío.", nameof(contenido));
-        }
-
-        if (contenido.Trim().Length < CONTENIDO_MIN_LENGTH)
-        {
-            throw new ArgumentException($"El contenido del hilo debe tener al menos {CONTENIDO_MIN_LENGTH} caracteres.", nameof(contenido));
-        }
-
-        Id = Guid.NewGuid();
-        AutorId = autorId;
-        Titulo = titulo.Trim();
-        Contenido = contenido.Trim();
-        FechaPublicacion = DateTime.UtcNow;
-        Comentarios = new List<Comentario>();
-        Reacciones = new List<Reaccion>();
-        Destacado = false;
-        Bloqueado = false;
-    }
-
-    public void Editar(Guid usuarioId, string nuevoContenido)
+        public void Editar(Guid usuarioId, string nuevoContenido)
     {
         if (usuarioId == Guid.Empty)
         {
@@ -93,7 +99,7 @@ public class HiloDiscusion : Entity
         FechaEdicion = DateTime.UtcNow;
     }
 
-    public void Destacar()
+        public void Destacar()
     {
         if (Destacado)
         {
@@ -103,7 +109,7 @@ public class HiloDiscusion : Entity
         Destacado = true;
     }
 
-    public void QuitarDestacado()
+        public void QuitarDestacado()
     {
         if (!Destacado)
         {
@@ -113,7 +119,7 @@ public class HiloDiscusion : Entity
         Destacado = false;
     }
 
-    public void Bloquear()
+        public void Bloquear()
     {
         if (Bloqueado)
         {
@@ -123,7 +129,7 @@ public class HiloDiscusion : Entity
         Bloqueado = true;
     }
 
-    public void Desbloquear()
+        public void Desbloquear()
     {
         if (!Bloqueado)
         {
@@ -133,7 +139,7 @@ public class HiloDiscusion : Entity
         Bloqueado = false;
     }
 
-    public void AgregarComentario(Comentario comentario)
+        public void AgregarComentario(Comentario comentario)
     {
         if (comentario == null)
         {
@@ -148,7 +154,7 @@ public class HiloDiscusion : Entity
         ((List<Comentario>)Comentarios).Add(comentario);
     }
 
-    public void AgregarReaccion(Reaccion reaccion)
+        public void AgregarReaccion(Reaccion reaccion)
     {
         if (reaccion == null)
         {
@@ -172,7 +178,7 @@ public class HiloDiscusion : Entity
         ((List<Reaccion>)Reacciones).Add(reaccion);
     }
 
-    public void RemoverReaccion(Guid usuarioId, TipoReaccion tipo)
+        public void RemoverReaccion(Guid usuarioId, TipoReaccion tipo)
     {
         if (usuarioId == Guid.Empty)
         {
@@ -189,33 +195,34 @@ public class HiloDiscusion : Entity
         ((List<Reaccion>)Reacciones).Remove(reaccion);
     }
 
-    public bool PuedeSerEditadoPor(Guid usuarioId)
-    {
-        return !Bloqueado && AutorId == usuarioId;
-    }
+        public bool PuedeSerEditadoPor(Guid usuarioId)
+        {
+            return !Bloqueado && AutorId == usuarioId;
+        }
 
-    public bool PuedeRecibirComentarios()
-    {
-        return !Bloqueado;
-    }
+        public bool PuedeRecibirComentarios()
+        {
+            return !Bloqueado;
+        }
 
-    public int ObtenerCantidadComentarios()
-    {
-        return Comentarios.Count;
-    }
+        public int ObtenerCantidadComentarios()
+        {
+            return Comentarios.Count;
+        }
 
-    public int ObtenerCantidadReacciones()
-    {
-        return Reacciones.Count;
-    }
+        public int ObtenerCantidadReacciones()
+        {
+            return Reacciones.Count;
+        }
 
-    public bool TieneComentarios()
-    {
-        return Comentarios.Any();
-    }
+        public bool TieneComentarios()
+        {
+            return Comentarios.Any();
+        }
 
-    public bool EsDelAutor(Guid usuarioId)
-    {
-        return AutorId == usuarioId;
+        public bool EsDelAutor(Guid usuarioId)
+        {
+            return AutorId == usuarioId;
+        }
     }
 }

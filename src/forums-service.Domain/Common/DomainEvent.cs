@@ -1,16 +1,28 @@
 using System;
 
-public interface IDomainEvent
+namespace forums_service.Domain.Events
 {
-    DateTime OccurredOn { get; }
-}
-
-public abstract class DomainEvent : IDomainEvent
-{
-    public DateTime OccurredOn { get; }
-
-    protected DomainEvent()
+    /// <summary>
+    /// Contrato base para todos los eventos de dominio.
+    /// </summary>
+    public interface IDomainEvent
     {
-        OccurredOn = DateTime.UtcNow;
+        /// <summary>
+        /// Momento en que ocurrió el evento en el dominio.
+        /// </summary>
+        DateTime OccurredOn { get; }
+    }
+
+    /// <summary>
+    /// Implementación base de un evento de dominio, inicializa automáticamente la marca de tiempo.
+    /// </summary>
+    public abstract class DomainEvent : IDomainEvent
+    {
+        public DateTime OccurredOn { get; }
+
+        protected DomainEvent()
+        {
+            OccurredOn = DateTime.UtcNow;
+        }
     }
 }

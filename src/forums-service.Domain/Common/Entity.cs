@@ -1,25 +1,33 @@
 using System;
 
-public abstract class Entity
+namespace forums_service.Domain.Common
 {
-    public Guid Id { get; protected set; }
-
-    protected Entity()
+    /// <summary>
+    /// Clase base para todas las entidades del dominio.
+    /// Proporciona un identificador único y semántica de igualdad por Id.
+    /// </summary>
+    public abstract class Entity
     {
-        Id = Guid.NewGuid();
-    }
+        public Guid Id { get; protected set; }
 
-    public override bool Equals(object obj)
-    {
-        if (obj is Entity entity)
+        protected Entity()
         {
-            return Id.Equals(entity.Id);
+            Id = Guid.NewGuid();
         }
-        return false;
-    }
 
-    public override int GetHashCode()
-    {
-        return Id.GetHashCode();
+        public override bool Equals(object obj)
+        {
+            if (obj is Entity entity)
+            {
+                return Id.Equals(entity.Id);
+            }
+
+            return false;
+        }
+
+        public override int GetHashCode()
+        {
+            return Id.GetHashCode();
+        }
     }
 }

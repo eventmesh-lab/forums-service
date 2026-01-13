@@ -1,20 +1,17 @@
 using System;
+using forums_service.Domain.Events;
 
-public record HiloPublicado : IDomainEvent
+namespace forums_service.Domain.Events
 {
-    public Guid HiloId { get; init; }
-    public Guid ForoId { get; init; }
-    public Guid AutorId { get; init; }
-    public string Titulo { get; init; }
-    public DateTime FechaPublicacion { get; init; }
-    public DateTime OccurredOn { get; init; } = DateTime.UtcNow;
-
-    public HiloPublicado(Guid hiloId, Guid foroId, Guid autorId, string titulo)
+    /// <summary>
+    /// Evento de dominio que indica que se ha publicado un nuevo hilo en un foro.
+    /// </summary>
+    public record HiloPublicado : DomainEvent
     {
-        HiloId = hiloId;
-        ForoId = foroId;
-        AutorId = autorId;
-        Titulo = titulo;
-        FechaPublicacion = DateTime.UtcNow;
+        public Guid HiloId { get; init; }
+        public Guid ForoId { get; init; }
+        public Guid AutorId { get; init; }
+        public string Titulo { get; init; } = string.Empty;
+        public DateTime FechaPublicacion { get; init; }
     }
 }
