@@ -1,25 +1,25 @@
+using System;
 using System.Threading;
 using System.Threading.Tasks;
 using MediatR;
-using Application.Common.Interfaces;
 using forums_service.Domain.Entities;
 using forums_service.Domain.Enums;
+using forums_service.Domain.Ports;
 using forums_service.Domain.ValueObjects;
 
-namespace Application.Commands.CrearForo
+namespace forums_service.Application.Commands.CrearForo
 {
-    public class CrearForoHandler : IRequestHandler<CrearForoCommand>
+    public class CrearForoHandler : IRequestHandler<CrearForoCommand, Guid>
     {
-        private readonly IApplicationDbContext _context;
+        private readonly IForoRepository _repository;
 
-        public CrearForoHandler(IApplicationDbContext context)
+        public CrearForoHandler(IForoRepository repository)
         {
-            _context = context;
+            _repository = repository;
         }
 
-        public async Task<Unit> Handle(CrearForoCommand request, CancellationToken cancellationToken)
+        public async Task<Guid> Handle(CrearForoCommand request, CancellationToken cancellationToken)
         {
-            // Bug 5: Foro tiene setters privados; se debe usar su constructor.
             var configuracion = ConfiguracionForo.Crear(
                 request.Configuracion.PermitirComentariosAnonimos,
                 request.Configuracion.RequiereAprobacion,
@@ -32,10 +32,9 @@ namespace Application.Commands.CrearForo
                 request.Descripcion,
                 configuracion);
 
-            await _context.AddForoAsync(foro, cancellationToken);
-            await _context.SaveChangesAsync(cancellationToken);
+            await _repository.AddAsync(foro, cancellationToken);
 
-            return Unit.Value;
+            return foro.Id;
         }
     }
 }

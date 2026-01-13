@@ -1,7 +1,11 @@
 using forums_service.Domain.Ports;
+using System;
+using forums_service.Application.Common.Interfaces;
+using forums_service.Domain.Ports;
 using forums_service.Infrastructure.Persistence;
 using forums_service.Infrastructure.Persistence.Mappings;
 using forums_service.Infrastructure.Persistence.Repositories;
+using forums_service.Infrastructure.Services;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
@@ -36,6 +40,21 @@ namespace forums_service.Infrastructure
 
             // Registrar los repositorios como Scoped
             services.AddScoped<IForoRepository, ForoRepository>();
+
+            // Tickets-service HTTP client
+            services.Configure<TicketsServiceOptions>(
+                configuration.GetSection(TicketsServiceOptions.SectionName));
+
+            services.AddHttpClient<ITicketsService, TicketsService>((sp, client) =>
+            {
+                var options = sp.GetRequiredService<IOptions<TicketsServiceOptions>>().Value;
+                if (string.IsNullOrWhiteSpace(options.BaseUrl))
+                {
+                    throw new ArgumentException("TicketsService:BaseUrl no está configurado.");
+                }
+
+                client.BaseAddress = new Uri(options.BaseUrl);
+            });
 
             return services;
         }
