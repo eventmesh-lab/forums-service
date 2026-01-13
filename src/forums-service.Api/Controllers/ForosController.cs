@@ -1,13 +1,14 @@
-using Microsoft.AspNetCore.Mvc;
+using System;
 using System.Threading.Tasks;
-using Application.Commands.CrearForo;
-using Application.Commands.PublicarHilo;
-using Application.Commands.PublicarComentario;
+using forums_service.Application.Commands.CrearForo;
+using forums_service.Application.Commands.PublicarComentario;
+using forums_service.Application.Commands.PublicarHilo;
 using Application.Queries.GetForoByEvento;
 using Application.Queries.GetHilosByForo;
-using Dto;
+using MediatR;
+using Microsoft.AspNetCore.Mvc;
 
-namespace Api.Controllers
+namespace forums_service.Api.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
@@ -23,8 +24,8 @@ namespace Api.Controllers
         [HttpPost]
         public async Task<IActionResult> CrearForo([FromBody] CrearForoCommand command)
         {
-            var result = await _mediator.Send(command);
-            return CreatedAtAction(nameof(GetForoByEvento), new { eventoId = command.EventoId }, result);
+            var foroId = await _mediator.Send(command);
+            return CreatedAtAction(nameof(GetForoByEvento), new { eventoId = command.EventoId }, new { foroId });
         }
 
         [HttpGet("evento/{eventoId}")]
@@ -42,8 +43,8 @@ namespace Api.Controllers
         {
             // Bug 2: PublicarHiloCommand es record con propiedades init; se debe construir con ForoId.
             var fixedCommand = command with { ForoId = id };
-            var result = await _mediator.Send(fixedCommand);
-            return CreatedAtAction(nameof(GetHilosByForo), new { id = id }, result);
+            var hiloId = await _mediator.Send(fixedCommand);
+            return CreatedAtAction(nameof(GetHilosByForo), new { id }, new { hiloId });
         }
 
         [HttpGet("{id}/hilos")]

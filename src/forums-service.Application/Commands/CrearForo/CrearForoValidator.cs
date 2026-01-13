@@ -1,6 +1,7 @@
 using FluentValidation;
+using forums_service.Application.Commands.CrearForo;
 
-namespace Application.Commands.CrearForo
+namespace forums_service.Application.Commands.CrearForo
 {
     public class CrearForoValidator : AbstractValidator<CrearForoCommand>
     {

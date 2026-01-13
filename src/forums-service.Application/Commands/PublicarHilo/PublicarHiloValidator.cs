@@ -1,6 +1,7 @@
 using FluentValidation;
+using forums_service.Application.Commands.PublicarHilo;
 
-namespace Application.Commands.PublicarHilo
+namespace forums_service.Application.Commands.PublicarHilo
 {
     public class PublicarHiloValidator : AbstractValidator<PublicarHiloCommand>
     {

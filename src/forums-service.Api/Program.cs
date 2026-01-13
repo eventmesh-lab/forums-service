@@ -1,12 +1,10 @@
+using forums_service.Api.Middlewares;
+using forums_service.Application;
+using forums_service.Infrastructure;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using Microsoft.Extensions.Configuration;
-using MongoDB.Driver;
-using Infrastructure.Persistence;
-using Application.Commands;
-using Application.Queries;
-using Api.Middlewares;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -15,17 +13,9 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
-// Configure MongoDB
-builder.Services.Configure<MongoDbSettings>(
-    builder.Configuration.GetSection(nameof(MongoDbSettings))
-);
-builder.Services.AddSingleton<IMongoClient>(s =>
-    new MongoClient(builder.Configuration.GetValue<string>("MongoDbSettings:ConnectionString"))
-);
-builder.Services.AddScoped<IApplicationDbContext, MongoDbContext>();
-
-// Register application services
+// Application + Infrastructure
 builder.Services.AddApplicationServices();
+builder.Services.AddInfrastructure(builder.Configuration);
 
 var app = builder.Build();
 

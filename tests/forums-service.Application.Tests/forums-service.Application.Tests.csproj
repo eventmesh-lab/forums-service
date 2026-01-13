@@ -15,8 +15,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\forums_service.Application\forums_service.Application.csproj" />
-    <ProjectReference Include="..\..\src\forums_service.Domain\forums_service.Domain.csproj" />
+    <ProjectReference Include="..\..\src\forums-service.Application\forums-service.Application.csproj" />
+    <ProjectReference Include="..\..\src\forums-service.Domain\forums-service.Domain.csproj" />
   </ItemGroup>
 
 </Project>
