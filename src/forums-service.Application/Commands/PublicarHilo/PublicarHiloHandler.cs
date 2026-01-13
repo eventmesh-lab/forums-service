@@ -1,13 +1,11 @@
-using System;
 using System.Threading;
 using System.Threading.Tasks;
 using MediatR;
-using YourNamespace.Application.Commands.PublicarHilo;
-using YourNamespace.Domain.Entities;
-using YourNamespace.Domain.Events;
-using YourNamespace.Infrastructure.Persistence;
+using Application.Common.Interfaces;
+using forums_service.Domain.Entities;
+using forums_service.Domain.Enums;
 
-namespace YourNamespace.Application.Commands.PublicarHilo
+namespace Application.Commands.PublicarHilo
 {
     public class PublicarHiloHandler : IRequestHandler<PublicarHiloCommand>
     {
@@ -22,35 +20,23 @@ namespace YourNamespace.Application.Commands.PublicarHilo
 
         public async Task<Unit> Handle(PublicarHiloCommand request, CancellationToken cancellationToken)
         {
-            var foro = await _context.Foros.FindAsync(request.ForoId);
+            var foro = await _context.FindForoByIdAsync(request.ForoId, cancellationToken);
 
             if (foro == null || foro.Estado != EstadoForo.Activo)
             {
-                throw new Exception("El foro no existe o no está activo.");
+                throw new InvalidOperationException("El foro no existe o no está activo.");
             }
 
-            var hilo = new HiloDiscusion
-            {
-                Id = Guid.NewGuid(),
-                AutorId = request.AutorId,
-                Titulo = request.Titulo,
-                Contenido = request.Contenido,
-                FechaPublicacion = DateTime.UtcNow,
-                Destacado = false,
-                Bloqueado = false
-            };
+            // Bug 6: HiloDiscusion tiene setters privados; se debe usar su constructor.
+            var hilo = new HiloDiscusion(
+                request.AutorId,
+                request.Titulo,
+                request.Contenido);
 
             foro.AgregarHilo(hilo);
             await _context.SaveChangesAsync(cancellationToken);
 
-            await _mediator.Publish(new HiloPublicado
-            {
-                HiloId = hilo.Id,
-                ForoId = foro.Id,
-                AutorId = hilo.AutorId,
-                Titulo = hilo.Titulo
-            }, cancellationToken);
-
+            // Publicación del evento HiloPublicado se delega a capa de infraestructura leyendo DomainEvents.
             return Unit.Value;
         }
     }

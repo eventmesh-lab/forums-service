@@ -1,12 +1,12 @@
-using System;
 using System.Threading;
 using System.Threading.Tasks;
 using MediatR;
-using YourNamespace.Application.Common.Interfaces;
-using YourNamespace.Domain.Entities;
-using YourNamespace.Domain.Events;
+using Application.Common.Interfaces;
+using forums_service.Domain.Entities;
+using forums_service.Domain.Enums;
+using forums_service.Domain.ValueObjects;
 
-namespace YourNamespace.Application.Commands.CrearForo
+namespace Application.Commands.CrearForo
 {
     public class CrearForoHandler : IRequestHandler<CrearForoCommand>
     {
@@ -19,35 +19,21 @@ namespace YourNamespace.Application.Commands.CrearForo
 
         public async Task<Unit> Handle(CrearForoCommand request, CancellationToken cancellationToken)
         {
-            var foro = new Foro
-            {
-                Id = Guid.NewGuid(),
-                EventoId = request.EventoId,
-                Titulo = request.Titulo,
-                Descripcion = request.Descripcion,
-                Estado = EstadoForo.Activo,
-                FechaCreacion = DateTime.UtcNow,
-                Configuracion = new ConfiguracionForo
-                {
-                    PermitirComentariosAnonimos = request.Configuracion.PermitirComentariosAnonimos,
-                    RequiereAprobacion = request.Configuracion.RequiereAprobacion,
-                    NotificarNuevosComentarios = request.Configuracion.NotificarNuevosComentarios,
-                    MaximoCaracteresComentario = request.Configuracion.MaximoCaracteresComentario
-                }
-            };
+            // Bug 5: Foro tiene setters privados; se debe usar su constructor.
+            var configuracion = ConfiguracionForo.Crear(
+                request.Configuracion.PermitirComentariosAnonimos,
+                request.Configuracion.RequiereAprobacion,
+                request.Configuracion.NotificarNuevosComentarios,
+                request.Configuracion.MaximoCaracteresComentario);
 
-            _context.Foros.Add(foro);
+            var foro = new Foro(
+                request.EventoId,
+                request.Titulo,
+                request.Descripcion,
+                configuracion);
+
+            await _context.AddForoAsync(foro, cancellationToken);
             await _context.SaveChangesAsync(cancellationToken);
-
-            // Emitir evento de dominio
-            var foroCreadoEvent = new ForoCreado
-            {
-                ForoId = foro.Id,
-                EventoId = foro.EventoId,
-                FechaCreacion = foro.FechaCreacion
-            };
-
-            // Aquí se debería publicar el evento a través de un bus de eventos
 
             return Unit.Value;
         }

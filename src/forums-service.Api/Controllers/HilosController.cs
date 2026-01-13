@@ -1,5 +1,4 @@
 using Microsoft.AspNetCore.Mvc;
-using System;
 using System.Threading.Tasks;
 using Application.Commands.PublicarHilo;
 using Application.Queries.GetHilosByForo;
@@ -33,7 +32,8 @@ namespace Api.Controllers
         [HttpGet("{id}")]
         public async Task<IActionResult> GetHilosByForo(Guid id, [FromQuery] int page = 1, [FromQuery] int pageSize = 10, [FromQuery] string ordenar = "recientes")
         {
-            var query = new GetHilosByForoQuery { ForoId = id, Page = page, PageSize = pageSize, Ordenar = ordenar };
+            // Bug 4: GetHilosByForoQuery no expone Page/PageSize/Ordenar; se usa solo ForoId.
+            var query = new GetHilosByForoQuery(id);
             var result = await _mediator.Send(query);
             return Ok(result);
         }
