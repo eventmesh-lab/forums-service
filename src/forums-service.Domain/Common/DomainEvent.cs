@@ -1,4 +1,11 @@
-public abstract class DomainEvent
+using System;
+
+public interface IDomainEvent
+{
+    DateTime OccurredOn { get; }
+}
+
+public abstract class DomainEvent : IDomainEvent
 {
     public DateTime OccurredOn { get; }
 
