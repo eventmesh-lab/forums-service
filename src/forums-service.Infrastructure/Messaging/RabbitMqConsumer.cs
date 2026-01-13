@@ -7,26 +7,36 @@ using Microsoft.Extensions.Logging;
 using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
 
-namespace Infrastructure.Messaging
+namespace forums_service.Infrastructure.Messaging
 {
+    /// <summary>
+    /// Servicio de consumo de mensajes RabbitMQ de bajo nivel.
+    /// Para casos donde no se usa MassTransit.
+    /// </summary>
     public class RabbitMqConsumer : BackgroundService
     {
         private readonly ILogger<RabbitMqConsumer> _logger;
         private readonly IConnection _connection;
         private readonly IModel _channel;
+        private readonly string _queueName;
 
-        public RabbitMqConsumer(ILogger<RabbitMqConsumer> logger)
+        public RabbitMqConsumer(
+            ILogger<RabbitMqConsumer> logger,
+            string hostName = "localhost",
+            string queueName = "forums_queue")
         {
-            _logger = logger;
+            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+            _queueName = queueName;
 
-            var factory = new ConnectionFactory() { HostName = "localhost" }; // Adjust as necessary
+            var factory = new ConnectionFactory { HostName = hostName };
             _connection = factory.CreateConnection();
             _channel = _connection.CreateModel();
-            _channel.QueueDeclare(queue: "forums_queue",
-                                 durable: false,
-                                 exclusive: false,
-                                 autoDelete: false,
-                                 arguments: null);
+            _channel.QueueDeclare(
+                queue: _queueName,
+                durable: true,
+                exclusive: false,
+                autoDelete: false,
+                arguments: null);
         }
 
         protected override Task ExecuteAsync(CancellationToken stoppingToken)
@@ -38,23 +48,24 @@ namespace Infrastructure.Messaging
             {
                 var body = ea.Body.ToArray();
                 var message = Encoding.UTF8.GetString(body);
-                _logger.LogInformation($"Received message: {message}");
+                _logger.LogInformation("Mensaje recibido: {Message}", message);
 
-                // Process the message here
-                // For example, deserialize and handle the event
+                // Procesar el mensaje según su tipo
+                // La implementación específica depende del formato de mensaje
             };
 
-            _channel.BasicConsume(queue: "forums_queue",
-                                 autoAck: true,
-                                 consumer: consumer);
+            _channel.BasicConsume(
+                queue: _queueName,
+                autoAck: true,
+                consumer: consumer);
 
             return Task.CompletedTask;
         }
 
         public override void Dispose()
         {
-            _channel.Close();
-            _connection.Close();
+            _channel?.Close();
+            _connection?.Close();
             base.Dispose();
         }
     }

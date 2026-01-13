@@ -15,14 +15,14 @@ namespace forums_service.Domain.Events
 
     /// <summary>
     /// Implementación base de un evento de dominio, inicializa automáticamente la marca de tiempo.
+    /// Los eventos concretos deben ser records que hereden de este.
     /// </summary>
-    public abstract class DomainEvent : IDomainEvent
+    public abstract record DomainEvent : IDomainEvent
     {
-        public DateTime OccurredOn { get; }
-
-        protected DomainEvent()
-        {
-            OccurredOn = DateTime.UtcNow;
-        }
+        /// <summary>
+        /// Momento en que ocurrió el evento en el dominio.
+        /// Se inicializa automáticamente con la fecha/hora UTC actual.
+        /// </summary>
+        public DateTime OccurredOn { get; init; } = DateTime.UtcNow;
     }
 }
