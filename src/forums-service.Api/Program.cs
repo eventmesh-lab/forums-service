@@ -1,24 +1,35 @@
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using forums_service.Application.UseCases;
-using forums_service.Domain.Ports;
-using forums_service.Infrastructure.Repositories;
+using Microsoft.Extensions.Configuration;
+using MongoDB.Driver;
+using Infrastructure.Persistence;
+using Application.Commands;
+using Application.Queries;
+using Api.Middlewares;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// DI: registramos implementaciones concretas
+// Add services to the container.
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
-// Registrations (composition root)
-// Reemplazar por registros reales (EF, HttpClient, Messaging, etc.)
-builder.Services.AddScoped<IExampleRepository, InMemoryExampleRepository>();
-builder.Services.AddScoped<CreateExampleUseCase>();
+// Configure MongoDB
+builder.Services.Configure<MongoDbSettings>(
+    builder.Configuration.GetSection(nameof(MongoDbSettings))
+);
+builder.Services.AddSingleton<IMongoClient>(s =>
+    new MongoClient(builder.Configuration.GetValue<string>("MongoDbSettings:ConnectionString"))
+);
+builder.Services.AddScoped<IApplicationDbContext, MongoDbContext>();
+
+// Register application services
+builder.Services.AddApplicationServices();
 
 var app = builder.Build();
 
+// Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.UseDeveloperExceptionPage();
@@ -26,6 +37,10 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
+app.UseMiddleware<ExceptionHandlingMiddleware>();
+
+app.UseHttpsRedirection();
+app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
