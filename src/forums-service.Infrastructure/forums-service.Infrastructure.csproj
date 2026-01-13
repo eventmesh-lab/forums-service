@@ -20,6 +20,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\forums-service.Domain\forums-service.Domain.csproj" />
+    <ProjectReference Include="..\forums-service.Application\forums-service.Application.csproj" />
   </ItemGroup>
 
 </Project>

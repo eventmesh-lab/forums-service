@@ -1,6 +1,9 @@
-namespace Application.Commands.CrearForo
+using MediatR;
+using System;
+
+namespace forums_service.Application.Commands.CrearForo
 {
-    public record CrearForoCommand
+    public record CrearForoCommand : IRequest<Guid>
     {
         public Guid EventoId { get; init; }
         public string Titulo { get; init; }
@@ -8,7 +11,7 @@ namespace Application.Commands.CrearForo
         public ConfiguracionForoDto Configuracion { get; init; }
     }
 
-    public class ConfiguracionForoDto
+    public record ConfiguracionForoDto
     {
         public bool PermitirComentariosAnonimos { get; init; }
         public bool RequiereAprobacion { get; init; }

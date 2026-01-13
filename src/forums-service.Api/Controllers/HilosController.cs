@@ -1,10 +1,11 @@
-using Microsoft.AspNetCore.Mvc;
+using System;
 using System.Threading.Tasks;
-using Application.Commands.PublicarHilo;
+using forums_service.Application.Commands.PublicarHilo;
 using Application.Queries.GetHilosByForo;
-using Dto;
+using MediatR;
+using Microsoft.AspNetCore.Mvc;
 
-namespace Api.Controllers
+namespace forums_service.Api.Controllers
 {
     [ApiController]
     [Route("api/hilos")]
@@ -25,8 +26,8 @@ namespace Api.Controllers
                 return BadRequest("El ID del foro no coincide.");
             }
 
-            var result = await _mediator.Send(command);
-            return CreatedAtAction(nameof(GetHilosByForo), new { id = result.HiloId }, result);
+            var hiloId = await _mediator.Send(command);
+            return CreatedAtAction(nameof(GetHilosByForo), new { id }, new { hiloId });
         }
 
         [HttpGet("{id}")]
