@@ -1,25 +1,45 @@
 using System;
 using System.Collections.Generic;
+using forums_service.Domain.Events;
 
-public abstract class AggregateRoot
+namespace forums_service.Domain.Common
 {
-    public Guid Id { get; protected set; }
-    
-    private readonly List<IDomainEvent> _domainEvents = new List<IDomainEvent>();
-    public IReadOnlyCollection<IDomainEvent> DomainEvents => _domainEvents.AsReadOnly();
-
-    protected AggregateRoot()
+    /// <summary>
+    /// Raíz de agregado base que soporta publicación de eventos de dominio.
+    /// </summary>
+    public abstract class AggregateRoot : Entity
     {
-        Id = Guid.NewGuid();
-    }
+        private readonly List<IDomainEvent> _domainEvents = new();
 
-    protected void RaiseDomainEvent(IDomainEvent domainEvent)
-    {
-        _domainEvents.Add(domainEvent);
-    }
+        /// <summary>
+        /// Eventos de dominio generados por este agregado durante la unidad de trabajo actual.
+        /// </summary>
+        public IReadOnlyCollection<IDomainEvent> DomainEvents => _domainEvents.AsReadOnly();
 
-    public void ClearDomainEvents()
-    {
-        _domainEvents.Clear();
+        protected AggregateRoot()
+        {
+        }
+
+        /// <summary>
+        /// Registra un evento de dominio para ser publicado posteriormente por la capa de infraestructura.
+        /// </summary>
+        /// <param name="domainEvent">Evento de dominio a registrar.</param>
+        protected void RaiseDomainEvent(IDomainEvent domainEvent)
+        {
+            if (domainEvent is null)
+            {
+                throw new ArgumentNullException(nameof(domainEvent));
+            }
+
+            _domainEvents.Add(domainEvent);
+        }
+
+        /// <summary>
+        /// Limpia la lista de eventos de dominio registrados.
+        /// </summary>
+        public void ClearDomainEvents()
+        {
+            _domainEvents.Clear();
+        }
     }
 }

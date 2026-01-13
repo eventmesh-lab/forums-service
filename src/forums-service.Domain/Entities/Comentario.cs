@@ -1,47 +1,53 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using forums_service.Domain.Common;
+using forums_service.Domain.Enums;
+using forums_service.Domain.ValueObjects;
 
-public class Comentario : Entity
+namespace forums_service.Domain.Entities
 {
-    private const int CONTENIDO_MIN_LENGTH = 1;
-
-    public Guid Id { get; private set; }
-    public Guid AutorId { get; private set; }
-    public string Contenido { get; private set; }
-    public DateTime FechaPublicacion { get; private set; }
-    public DateTime? FechaEdicion { get; private set; }
-    public Guid? ComentarioPadreId { get; private set; }
-    public bool Eliminado { get; private set; }
-    public IReadOnlyList<Reaccion> Reacciones { get; private set; }
-
-    public Comentario(Guid autorId, string contenido, Guid? comentarioPadreId = null)
+    /// <summary>
+    /// Comentario dentro de un hilo de discusión. Soporta respuestas anidadas y reacciones.
+    /// </summary>
+    public class Comentario : Entity
     {
-        if (autorId == Guid.Empty)
+        private const int CONTENIDO_MIN_LENGTH = 1;
+
+        public Guid AutorId { get; private set; }
+        public string Contenido { get; private set; }
+        public DateTime FechaPublicacion { get; private set; }
+        public DateTime? FechaEdicion { get; private set; }
+        public Guid? ComentarioPadreId { get; private set; }
+        public bool Eliminado { get; private set; }
+        public IReadOnlyList<Reaccion> Reacciones { get; private set; }
+
+        public Comentario(Guid autorId, string contenido, Guid? comentarioPadreId = null)
         {
-            throw new ArgumentException("El ID del autor no puede estar vacío.", nameof(autorId));
+            if (autorId == Guid.Empty)
+            {
+                throw new ArgumentException("El ID del autor no puede estar vacío.", nameof(autorId));
+            }
+
+            if (string.IsNullOrWhiteSpace(contenido))
+            {
+                throw new ArgumentException("El contenido del comentario no puede estar vacío.", nameof(contenido));
+            }
+
+            if (contenido.Trim().Length < CONTENIDO_MIN_LENGTH)
+            {
+                throw new ArgumentException($"El contenido del comentario debe tener al menos {CONTENIDO_MIN_LENGTH} carácter.", nameof(contenido));
+            }
+
+            AutorId = autorId;
+            Contenido = contenido.Trim();
+            FechaPublicacion = DateTime.UtcNow;
+            ComentarioPadreId = comentarioPadreId;
+            Eliminado = false;
+            Reacciones = new List<Reaccion>();
         }
 
-        if (string.IsNullOrWhiteSpace(contenido))
-        {
-            throw new ArgumentException("El contenido del comentario no puede estar vacío.", nameof(contenido));
-        }
-
-        if (contenido.Trim().Length < CONTENIDO_MIN_LENGTH)
-        {
-            throw new ArgumentException($"El contenido del comentario debe tener al menos {CONTENIDO_MIN_LENGTH} carácter.", nameof(contenido));
-        }
-
-        Id = Guid.NewGuid();
-        AutorId = autorId;
-        Contenido = contenido.Trim();
-        FechaPublicacion = DateTime.UtcNow;
-        ComentarioPadreId = comentarioPadreId;
-        Eliminado = false;
-        Reacciones = new List<Reaccion>();
-    }
-
-    public void Editar(Guid usuarioId, string nuevoContenido)
+        public void Editar(Guid usuarioId, string nuevoContenido)
     {
         if (usuarioId == Guid.Empty)
         {
@@ -72,89 +78,90 @@ public class Comentario : Entity
         FechaEdicion = DateTime.UtcNow;
     }
 
-    public void Eliminar()
-    {
-        if (Eliminado)
+        public void Eliminar()
         {
-            throw new InvalidOperationException("El comentario ya está eliminado.");
+            if (Eliminado)
+            {
+                throw new InvalidOperationException("El comentario ya está eliminado.");
+            }
+
+            Eliminado = true;
         }
 
-        Eliminado = true;
-    }
-
-    public void Restaurar()
-    {
-        if (!Eliminado)
+        public void Restaurar()
         {
-            throw new InvalidOperationException("El comentario no está eliminado.");
+            if (!Eliminado)
+            {
+                throw new InvalidOperationException("El comentario no está eliminado.");
+            }
+
+            Eliminado = false;
         }
 
-        Eliminado = false;
-    }
-
-    public void AgregarReaccion(Reaccion reaccion)
-    {
-        if (reaccion == null)
+        public void AgregarReaccion(Reaccion reaccion)
         {
-            throw new ArgumentNullException(nameof(reaccion), "La reacción no puede ser nula.");
+            if (reaccion == null)
+            {
+                throw new ArgumentNullException(nameof(reaccion), "La reacción no puede ser nula.");
+            }
+
+            if (Eliminado)
+            {
+                throw new InvalidOperationException("No se pueden agregar reacciones a un comentario eliminado.");
+            }
+
+            // Validar que el usuario no haya reaccionado ya con el mismo tipo
+            var reaccionExistente = Reacciones.FirstOrDefault(r =>
+                r.UsuarioId == reaccion.UsuarioId && r.Tipo == reaccion.Tipo);
+
+            if (reaccionExistente != null)
+            {
+                throw new InvalidOperationException("El usuario ya ha reaccionado con este tipo de reacción.");
+            }
+
+            ((List<Reaccion>)Reacciones).Add(reaccion);
         }
 
-        if (Eliminado)
+        public void RemoverReaccion(Guid usuarioId, TipoReaccion tipo)
         {
-            throw new InvalidOperationException("No se pueden agregar reacciones a un comentario eliminado.");
+            if (usuarioId == Guid.Empty)
+            {
+                throw new ArgumentException("El ID del usuario no puede estar vacío.", nameof(usuarioId));
+            }
+
+            var reaccion = Reacciones.FirstOrDefault(r => r.UsuarioId == usuarioId && r.Tipo == tipo);
+
+            if (reaccion == null)
+            {
+                throw new InvalidOperationException("No se encontró la reacción especificada.");
+            }
+
+            ((List<Reaccion>)Reacciones).Remove(reaccion);
         }
 
-        // Validar que el usuario no haya reaccionado ya con el mismo tipo
-        var reaccionExistente = Reacciones.FirstOrDefault(r => 
-            r.UsuarioId == reaccion.UsuarioId && r.Tipo == reaccion.Tipo);
-
-        if (reaccionExistente != null)
+        public bool PuedeSerEditadoPor(Guid usuarioId)
         {
-            throw new InvalidOperationException("El usuario ya ha reaccionado con este tipo de reacción.");
+            return !Eliminado && AutorId == usuarioId;
         }
 
-        ((List<Reaccion>)Reacciones).Add(reaccion);
-    }
-
-    public void RemoverReaccion(Guid usuarioId, TipoReaccion tipo)
-    {
-        if (usuarioId == Guid.Empty)
+        public bool EsRespuesta()
         {
-            throw new ArgumentException("El ID del usuario no puede estar vacío.", nameof(usuarioId));
+            return ComentarioPadreId.HasValue;
         }
 
-        var reaccion = Reacciones.FirstOrDefault(r => r.UsuarioId == usuarioId && r.Tipo == tipo);
-        
-        if (reaccion == null)
+        public bool EsComentarioRaiz()
         {
-            throw new InvalidOperationException("No se encontró la reacción especificada.");
+            return !ComentarioPadreId.HasValue;
         }
 
-        ((List<Reaccion>)Reacciones).Remove(reaccion);
-    }
+        public int ObtenerCantidadReacciones()
+        {
+            return Reacciones.Count;
+        }
 
-    public bool PuedeSerEditadoPor(Guid usuarioId)
-    {
-        return !Eliminado && AutorId == usuarioId;
-    }
-
-    public bool EsRespuesta()
-    {
-        return ComentarioPadreId.HasValue;
-    }
-
-    public bool EsComentarioRaiz()
-    {
-        return !ComentarioPadreId.HasValue;
-    }
-
-    public int ObtenerCantidadReacciones()
-    {
-        return Reacciones.Count;
-    }
-
-    public bool EsDelAutor(Guid usuarioId)
-    {
-        return AutorId == usuarioId;
+        public bool EsDelAutor(Guid usuarioId)
+        {
+            return AutorId == usuarioId;
+        }
     }
 }
