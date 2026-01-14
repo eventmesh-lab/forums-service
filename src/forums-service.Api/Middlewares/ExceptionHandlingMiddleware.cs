@@ -4,7 +4,7 @@ using System;
 using System.Net;
 using System.Threading.Tasks;
 
-namespace Api.Middlewares
+namespace forums_service.Api.Middlewares
 {
     public class ExceptionHandlingMiddleware
     {

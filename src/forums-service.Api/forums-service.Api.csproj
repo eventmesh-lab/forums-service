@@ -8,9 +8,9 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\forums_service.Application\forums_service.Application.csproj" />
-    <ProjectReference Include="..\forums_service.Domain\forums_service.Domain.csproj" />
-    <ProjectReference Include="..\forums_service.Infrastructure\forums_service.Infrastructure.csproj" />
+    <ProjectReference Include="..\forums-service.Application\forums-service.Application.csproj" />
+    <ProjectReference Include="..\forums-service.Domain\forums-service.Domain.csproj" />
+    <ProjectReference Include="..\forums-service.Infrastructure\forums-service.Infrastructure.csproj" />
   </ItemGroup>
 
   <ItemGroup>

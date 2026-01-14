@@ -1,28 +1,28 @@
+using System;
 using System.Threading;
 using System.Threading.Tasks;
 using MediatR;
-using Application.Common.Interfaces;
-using Application.Dto;
+using forums_service.Application.Dto;
+using forums_service.Domain.Ports;
 
-namespace Application.Queries.GetForoByEvento
+namespace forums_service.Application.Queries.GetForoByEvento
 {
-    public class GetForoByEventoHandler : IRequestHandler<GetForoByEventoQuery, ForoDto>
+    public class GetForoByEventoHandler : IRequestHandler<GetForoByEventoQuery, ForoDto?>
     {
-        private readonly IApplicationDbContext _context;
+        private readonly IForoRepository _foroRepository;
 
-        public GetForoByEventoHandler(IApplicationDbContext context)
+        public GetForoByEventoHandler(IForoRepository foroRepository)
         {
-            _context = context;
+            _foroRepository = foroRepository ?? throw new ArgumentNullException(nameof(foroRepository));
         }
 
-        public async Task<ForoDto> Handle(GetForoByEventoQuery request, CancellationToken cancellationToken)
+        public async Task<ForoDto?> Handle(GetForoByEventoQuery request, CancellationToken cancellationToken)
         {
-            var foro = await _context.Foros
-                .FindAsync(new object[] { request.EventoId }, cancellationToken);
+            var foro = await _foroRepository.GetByEventoIdAsync(request.EventoId, cancellationToken);
 
             if (foro == null)
             {
-                return null; // Or throw an exception if preferred
+                return null;
             }
 
             return new ForoDto
@@ -33,7 +33,13 @@ namespace Application.Queries.GetForoByEvento
                 Descripcion = foro.Descripcion,
                 Estado = foro.Estado.ToString(),
                 FechaCreacion = foro.FechaCreacion,
-                Configuracion = foro.Configuracion
+                Configuracion = new ConfiguracionForoDto
+                {
+                    PermitirComentariosAnonimos = foro.Configuracion.PermitirComentariosAnonimos,
+                    RequiereAprobacion = foro.Configuracion.RequiereAprobacion,
+                    NotificarNuevosComentarios = foro.Configuracion.NotificarNuevosComentarios,
+                    MaximoCaracteresComentario = foro.Configuracion.MaximoCaracteresComentario
+                }
             };
         }
     }

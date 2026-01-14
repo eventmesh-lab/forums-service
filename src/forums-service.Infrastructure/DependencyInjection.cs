@@ -1,4 +1,3 @@
-using forums_service.Domain.Ports;
 using System;
 using forums_service.Application.Common.Interfaces;
 using forums_service.Domain.Ports;

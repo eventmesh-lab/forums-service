@@ -1,6 +1,10 @@
 using System;
 using System.Linq;
 using Xunit;
+using forums_service.Domain.Entities;
+using forums_service.Domain.ValueObjects;
+using forums_service.Domain.Enums;
+using forums_service.Domain.Events;
 
 namespace forums_service.Domain.Tests.Entities
 {

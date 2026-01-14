@@ -1,9 +1,10 @@
-namespace Application.Queries.GetForoByEvento
-{
-    using System;
-    using MediatR;
+using System;
+using MediatR;
+using forums_service.Application.Dto;
 
-    public class GetForoByEventoQuery : IRequest<ForoDto>
+namespace forums_service.Application.Queries.GetForoByEvento
+{
+    public class GetForoByEventoQuery : IRequest<ForoDto?>
     {
         public Guid EventoId { get; }
 

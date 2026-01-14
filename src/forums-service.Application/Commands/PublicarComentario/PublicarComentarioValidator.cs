@@ -1,6 +1,6 @@
 using FluentValidation;
 
-namespace Application.Commands.PublicarComentario
+namespace forums_service.Application.Commands.PublicarComentario
 {
     public class PublicarComentarioValidator : AbstractValidator<PublicarComentarioCommand>
     {

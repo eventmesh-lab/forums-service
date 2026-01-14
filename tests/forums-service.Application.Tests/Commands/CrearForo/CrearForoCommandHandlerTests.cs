@@ -39,7 +39,7 @@ namespace forums_service.Application.Tests.Commands.CrearForo
             };
 
             _mockRepo.Setup(r => r.AddAsync(It.IsAny<Foro>(), It.IsAny<CancellationToken>()))
-                     .ReturnsAsync((Foro f, CancellationToken ct) => f);
+                     .Returns(Task.CompletedTask);
 
             // Act
             var result = await _handler.Handle(command, CancellationToken.None);

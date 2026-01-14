@@ -3,8 +3,8 @@ using System.Threading.Tasks;
 using forums_service.Application.Commands.CrearForo;
 using forums_service.Application.Commands.PublicarComentario;
 using forums_service.Application.Commands.PublicarHilo;
-using Application.Queries.GetForoByEvento;
-using Application.Queries.GetHilosByForo;
+using forums_service.Application.Queries.GetForoByEvento;
+using forums_service.Application.Queries.GetHilosByForo;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 

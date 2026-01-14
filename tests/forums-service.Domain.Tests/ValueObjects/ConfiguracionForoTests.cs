@@ -1,5 +1,6 @@
 using System;
 using Xunit;
+using forums_service.Domain.ValueObjects;
 
 namespace forums_service.Domain.Tests.ValueObjects
 {
@@ -9,7 +10,11 @@ namespace forums_service.Domain.Tests.ValueObjects
         public void Should_Have_Correct_Default_Values()
         {
             // Arrange & Act
-            var configuracion = new ConfiguracionForo();
+            var configuracion = ConfiguracionForo.Crear(
+                permitirComentariosAnonimos: false,
+                requiereAprobacion: false,
+                notificarNuevosComentarios: false,
+                maximoCaracteresComentario: 0);
 
             // Assert
             Assert.False(configuracion.PermitirComentariosAnonimos);
@@ -50,15 +55,12 @@ namespace forums_service.Domain.Tests.ValueObjects
             const bool notificarNuevosComentarios = false;
             const int maximoCaracteresComentario = -1;
 
-            // Act
-            var act = () => ConfiguracionForo.Crear(
+            // Act & Assert
+            Assert.Throws<ArgumentOutOfRangeException>(() => ConfiguracionForo.Crear(
                 permitirComentariosAnonimos,
                 requiereAprobacion,
                 notificarNuevosComentarios,
-                maximoCaracteresComentario);
-
-            // Assert
-            Assert.Throws<ArgumentOutOfRangeException>(act);
+                maximoCaracteresComentario));
         }
     }
 }

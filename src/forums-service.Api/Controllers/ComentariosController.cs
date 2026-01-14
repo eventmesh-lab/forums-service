@@ -1,10 +1,11 @@
-using Microsoft.AspNetCore.Mvc;
+using System;
 using System.Threading.Tasks;
-using Application.Commands.PublicarComentario;
-using Application.Queries.GetHilosByForo;
-using Domain.Entities;
+using MediatR;
+using Microsoft.AspNetCore.Mvc;
+using forums_service.Application.Commands.PublicarComentario;
+using forums_service.Application.Queries.GetHilosByForo;
 
-namespace Api.Controllers
+namespace forums_service.Api.Controllers
 {
     [ApiController]
     [Route("api/hilos/{hiloId}/comentarios")]
