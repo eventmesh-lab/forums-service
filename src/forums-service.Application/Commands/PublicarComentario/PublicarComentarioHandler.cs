@@ -1,12 +1,13 @@
+using System;
 using System.Threading;
 using System.Threading.Tasks;
 using MediatR;
-using Application.Common.Interfaces;
+using forums_service.Application.Common.Interfaces;
 using forums_service.Domain.Entities;
 
-namespace Application.Commands.PublicarComentario
+namespace forums_service.Application.Commands.PublicarComentario
 {
-    public class PublicarComentarioHandler : IRequestHandler<PublicarComentarioCommand>
+    public class PublicarComentarioHandler : IRequestHandler<PublicarComentarioCommand, Unit>
     {
         private readonly IApplicationDbContext _context;
 

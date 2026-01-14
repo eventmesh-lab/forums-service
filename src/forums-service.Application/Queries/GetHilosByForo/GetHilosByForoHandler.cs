@@ -1,24 +1,26 @@
+using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using MediatR;
-using YourNamespace.Application.Dto;
-using YourNamespace.Application.Common.Interfaces;
+using forums_service.Application.Dto;
+using forums_service.Domain.Ports;
 
-namespace YourNamespace.Application.Queries.GetHilosByForo
+namespace forums_service.Application.Queries.GetHilosByForo
 {
     public class GetHilosByForoHandler : IRequestHandler<GetHilosByForoQuery, List<HiloDto>>
     {
-        private readonly IApplicationDbContext _context;
+        private readonly IForoRepository _foroRepository;
 
-        public GetHilosByForoHandler(IApplicationDbContext context)
+        public GetHilosByForoHandler(IForoRepository foroRepository)
         {
-            _context = context;
+            _foroRepository = foroRepository ?? throw new ArgumentNullException(nameof(foroRepository));
         }
 
         public async Task<List<HiloDto>> Handle(GetHilosByForoQuery request, CancellationToken cancellationToken)
         {
-            var foro = await _context.Foros.FindAsync(request.ForoId);
+            var foro = await _foroRepository.GetByIdAsync(request.ForoId, cancellationToken);
 
             if (foro == null)
             {
@@ -27,21 +29,28 @@ namespace YourNamespace.Application.Queries.GetHilosByForo
 
             var hilos = foro.Hilos;
 
-            var hiloDtos = new List<HiloDto>();
-            foreach (var hilo in hilos)
+            var hiloDtos = hilos.Select(hilo => new HiloDto
             {
-                hiloDtos.Add(new HiloDto
+                Id = hilo.Id,
+                AutorId = hilo.AutorId,
+                Titulo = hilo.Titulo,
+                Contenido = hilo.Contenido,
+                FechaPublicacion = hilo.FechaPublicacion,
+                FechaEdicion = hilo.FechaEdicion,
+                Destacado = hilo.Destacado,
+                Bloqueado = hilo.Bloqueado,
+                Comentarios = hilo.Comentarios.Select(c => new ComentarioDto
                 {
-                    Id = hilo.Id,
-                    AutorId = hilo.AutorId,
-                    Titulo = hilo.Titulo,
-                    Contenido = hilo.Contenido,
-                    FechaPublicacion = hilo.FechaPublicacion,
-                    FechaEdicion = hilo.FechaEdicion,
-                    Destacado = hilo.Destacado,
-                    Bloqueado = hilo.Bloqueado
-                });
-            }
+                    Id = c.Id,
+                    AutorId = c.AutorId,
+                    Contenido = c.Contenido,
+                    FechaPublicacion = c.FechaPublicacion,
+                    FechaEdicion = c.FechaEdicion,
+                    ComentarioPadreId = c.ComentarioPadreId,
+                    Eliminado = c.Eliminado
+                }).ToList(),
+                Reacciones = hilo.Reacciones.ToList()
+            }).ToList();
 
             return hiloDtos;
         }

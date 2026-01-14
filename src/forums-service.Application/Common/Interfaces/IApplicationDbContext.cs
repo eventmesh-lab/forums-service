@@ -1,9 +1,10 @@
-namespace Application.Common.Interfaces
-{
-    using System.Threading;
-    using System.Threading.Tasks;
-    using Domain.Entities;
+using System;
+using System.Threading;
+using System.Threading.Tasks;
+using forums_service.Domain.Entities;
 
+namespace forums_service.Application.Common.Interfaces
+{
     public interface IApplicationDbContext
     {
         Task<Foro> FindForoByIdAsync(Guid foroId, CancellationToken cancellationToken);
