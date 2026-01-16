@@ -3,7 +3,7 @@ using System.Threading.Tasks;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using forums_service.Application.Commands.PublicarComentario;
-using forums_service.Application.Queries.GetHilosByForo;
+using forums_service.Application.Queries.GetComentariosByHilo;
 
 namespace forums_service.Api.Controllers
 {
@@ -33,9 +33,12 @@ namespace forums_service.Api.Controllers
         [HttpGet]
         public async Task<IActionResult> GetComentariosByHilo(Guid hiloId, [FromQuery] int page = 1, [FromQuery] int pageSize = 10)
         {
-            // TODO: implementar query específica para comentarios por hilo.
-            // De momento se devuelve 501 para no romper compilación ni contratos.
-            return StatusCode(StatusCodes.Status501NotImplemented);
+            var pageNumber = Math.Max(1, page);
+            var boundedPageSize = Math.Clamp(pageSize, 1, 100);
+
+            var query = new GetComentariosByHiloQuery(hiloId, pageNumber, boundedPageSize);
+            var comentarios = await _mediator.Send(query);
+            return Ok(comentarios);
         }
 
         [HttpDelete("{id}")]

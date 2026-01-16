@@ -36,6 +36,7 @@ namespace forums_service.Infrastructure
             // Registrar el contexto de MongoDB como Singleton
             // (el cliente de MongoDB maneja su propio pool de conexiones)
             services.AddSingleton<MongoDbContext>();
+            services.AddScoped<IApplicationDbContext, ApplicationDbContext>();
 
             // Registrar los repositorios como Scoped
             services.AddScoped<IForoRepository, ForoRepository>();
