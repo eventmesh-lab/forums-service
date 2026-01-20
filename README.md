@@ -1,74 +1,108 @@
 # Forums Service
 
-## Overview
+## Descripción
 
-The Forums Service is a microservice responsible for managing forums and communities for events, enabling interaction between attendees and organizers through discussion threads and comments. This document outlines the steps to develop the Forums Service, including setting up a MongoDB database in Docker, implementing domain logic, creating tests, and managing version control with Git.
+**Forums Service** es un microservicio de gestión de foros y comunidades para eventos, que permite la interacción entre asistentes y organizadores mediante **hilos de discusión y comentarios**. El servicio implementa el patrón **CQRS** utilizando **MediatR**, sigue los principios de **Domain-Driven Design (DDD)** con agregados bien definidos, y persiste los datos en **MongoDB**.
 
-## Development Plan
+### Problema de Negocio que Resuelve
 
-### Step 1: Set Up MongoDB in Docker
-1. Create a `docker-compose.yml` file in the root directory with the following configuration:
-   - Define a MongoDB service with the necessary environment variables (e.g., `MONGO_INITDB_ROOT_USERNAME`, `MONGO_INITDB_ROOT_PASSWORD`).
-   - Map the MongoDB port (default 27017) to the host.
-2. Run the command `docker-compose up -d` to start the MongoDB container.
-3. Verify that MongoDB is running by connecting to it using a MongoDB client or command line.
+- **Fomenta la comunidad:** Permite que los asistentes a eventos se conecten, hagan preguntas y compartan información antes, durante y después del evento.
+- **Centraliza la comunicación:** Evita que las conversaciones se dispersen en múltiples plataformas externas (redes sociales, emails, etc.).
+- **Moderación y control:** Los organizadores pueden gestionar el contenido, destacar hilos importantes y cerrar foros cuando el evento finaliza.
+- **Integración con el ecosistema:** Se integra de forma asíncrona con otros microservicios (eventos, notificaciones, moderación) mediante **RabbitMQ**.
 
-### Step 2: Initialize Git Repository
-1. Navigate to the root directory of the project.
-2. Run `git init` to initialize a new Git repository.
-3. Create a `.gitignore` file to exclude unnecessary files and directories (e.g., `node_modules`, `bin`, `obj`, `.env`).
-4. Commit the initial project structure with `git add .` and `git commit -m "Initial project structure"`.
+---
 
-### Step 3: Implement Domain Logic
-1. Navigate to the `src/Domain/Entities` directory.
-2. Implement the `Foro`, `HiloDiscusion`, and `Comentario` classes based on the domain model.
-3. Define the necessary properties and methods for each entity.
-4. Move to the `src/Domain/ValueObjects` directory and implement `ConfiguracionForo` and `Reaccion`.
-5. Create enums in `src/Domain/Enums` for `EstadoForo` and `TipoReaccion`.
-6. Implement domain events in `src/Domain/Events` for `ForoCreado`, `HiloPublicado`, and `ComentarioPublicado`.
+## Tabla de Contenidos
 
-### Step 4: Create Application Logic
-1. Navigate to the `src/Application/Commands` directory.
-2. Implement command classes for creating forums, publishing threads, and posting comments.
-3. Create corresponding handlers and validators for each command.
-4. Move to the `src/Application/Queries` directory and implement query classes for retrieving forums and threads.
+- [Arquitectura Interna](docs/architecture.md) - Flujo de datos, dependencias externas, modelo de dominio y deuda técnica detectada
+- [Contrato de API](docs/api.md) - Endpoints disponibles con ejemplos de request/response
+- [Guía de Configuración](docs/setup.md) - Variables de entorno, Docker, scripts y comandos útiles
 
-### Step 5: Set Up Infrastructure
-1. Navigate to the `src/Infrastructure/Persistence` directory.
-2. Implement `MongoDbContext` and `ForoRepository` for data access.
-3. Configure `MongoDbSettings` to read connection settings from `appsettings.json`.
-4. Implement messaging services in `src/Infrastructure/Messaging` for RabbitMQ communication.
+---
 
-### Step 6: Create API Endpoints
-1. Navigate to the `src/Api/Controllers` directory.
-2. Implement `ForosController`, `HilosController`, and `ComentariosController` to handle HTTP requests.
-3. Define endpoints for creating forums, publishing threads, and posting comments.
+## Stack Tecnológico
 
-### Step 7: Implement Middleware
-1. Create `ExceptionHandlingMiddleware` in `src/Api/Middlewares` to handle exceptions globally.
-2. Register the middleware in `Program.cs`.
+| Categoría | Tecnología |
+|-----------|-----------|
+| **Framework** | .NET 8 (ASP.NET Core) |
+| **Arquitectura** | Clean Architecture + DDD + CQRS |
+| **Base de Datos** | MongoDB (Driver oficial) |
+| **Mensajería** | RabbitMQ (eventos asíncronos) |
+| **Mediación** | MediatR (Command/Query handlers) |
+| **Validación** | FluentValidation |
+| **Testing** | xUnit, Moq |
+| **Contenedorización** | Docker + Docker Compose |
+| **API Docs** | Swagger/OpenAPI |
 
-### Step 8: Write Unit Tests
-1. Navigate to the `tests/Application.UnitTests` directory.
-2. Create unit tests for command handlers and validators.
-3. Move to `tests/Domain.UnitTests` and write tests for domain entities and value objects.
-4. In `tests/Infrastructure.IntegrationTests`, write integration tests for the repository and MongoDB interactions.
+---
 
-### Step 9: Run Tests
-1. Use a testing framework (e.g., xUnit) to run all tests and ensure they pass.
-2. Fix any issues that arise during testing.
+## Quick Start
 
-### Step 10: Document the Project
-1. Update the `README.md` file with instructions on how to set up and run the project.
-2. Include details about the API endpoints, database setup, and testing instructions.
+### Opción 1: Docker Compose (Recomendado)
 
-### Step 11: Version Control
-1. Commit changes regularly with meaningful messages (e.g., `git commit -m "Implemented forum creation logic"`).
-2. Push changes to a remote repository (e.g., GitHub) using `git push origin main`.
+Levanta MongoDB + API en contenedores:
 
-### Step 12: Final Review and Deployment
-1. Review the entire codebase for consistency and best practices.
-2. Prepare the application for deployment by ensuring all configurations are set correctly.
-3. Deploy the application to a suitable environment (e.g., cloud service or local server).
+```bash
+docker-compose up -d
+```
 
-By following this detailed plan, you will systematically develop the Forums Service microservice while ensuring proper setup, implementation, testing, and version control.
+- **API:** http://localhost:8082
+- **Swagger UI:** http://localhost:8082/swagger
+
+### Opción 2: Ejecución Local
+
+1. Asegúrate de tener MongoDB corriendo localmente
+2. Actualiza `src/forums-service.Api/appsettings.json` con tus credenciales de MongoDB
+3. Ejecuta la API:
+
+```bash
+dotnet run --project src/forums-service.Api/forums-service.Api.csproj
+```
+
+- **API:** https://localhost:5001
+- **Swagger UI:** https://localhost:5001/swagger
+
+---
+
+## Comandos Rápidos
+
+```bash
+# Compilar la solución
+dotnet build
+
+# Ejecutar tests
+dotnet test
+
+# Levantar solo MongoDB
+docker-compose up -d mongodb
+
+# Ver logs de la API
+docker-compose logs -f forums-service
+```
+
+---
+
+## Estructura del Proyecto
+
+```
+forums-service/
+├── src/
+│   ├── forums-service.Api/          # Controllers, Middlewares, Program.cs
+│   ├── forums-service.Application/  # Commands, Queries, DTOs, Behaviors
+│   ├── forums-service.Domain/       # Entities, Value Objects, Events, Enums
+│   └── forums-service.Infrastructure/ # Repositories, MongoDB, RabbitMQ
+├── tests/
+│   ├── forums-service.Application.Tests/
+│   ├── forums-service.Domain.Tests/
+│   └── forums-service.Infrastructure.IntegrationTests/
+├── docs/                            # Documentación técnica
+├── docker-compose.yml
+└── Dockerfile
+```
+
+---
+
+## Contacto y Contribuciones
+
+Para más información sobre el modelo de dominio, eventos, reglas de negocio y detalles técnicos, consulta la carpeta [`docs/`](docs/).
