@@ -4,7 +4,7 @@
 
 - **Docker** y **Docker Compose** (recomendado para ejecución rápida)
 - **.NET SDK 8.0** o superior (para ejecución local sin Docker)
-- **MongoDB 5.0+** (si se ejecuta fuera de Docker)
+- **MongoDB 5.0+** (si se ejecuta fuera de Docker) - Se recomienda MongoDB 6.0
 - **RabbitMQ** (opcional, para integración con mensajería)
 - **Git** (para clonar el repositorio)
 
@@ -283,6 +283,14 @@ sudo apt-get install -y gnupg curl
 curl -fsSL https://www.mongodb.org/static/pgp/server-6.0.asc | \
    sudo gpg -o /usr/share/keyrings/mongodb-server-6.0.gpg \
    --dearmor
+
+# Verificar que la clave fue importada correctamente
+if [ -f /usr/share/keyrings/mongodb-server-6.0.gpg ]; then
+    echo "✅ Clave GPG importada correctamente"
+else
+    echo "❌ Error al importar la clave GPG"
+    exit 1
+fi
 
 # Crear lista de sources (Ubuntu 22.04)
 echo "deb [ arch=amd64,arm64 signed-by=/usr/share/keyrings/mongodb-server-6.0.gpg ] https://repo.mongodb.org/apt/ubuntu jammy/mongodb-org/6.0 multiverse" | sudo tee /etc/apt/sources.list.d/mongodb-org-6.0.list

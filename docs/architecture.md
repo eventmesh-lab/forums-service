@@ -457,7 +457,7 @@ public void AgregarHilo(HiloDiscusion hilo)
 
 ---
 
-### 6. **Endpoint con implementación incompleta: EliminarComentario** 🔴
+### 6. **Bug: Endpoint con implementación incompleta (no compila)** 🔴
 
 **Archivo:** `ComentariosController.cs:45`
 
@@ -466,14 +466,18 @@ public void AgregarHilo(HiloDiscusion hilo)
 public async Task<IActionResult> EliminarComentario(Guid id, [FromBody] EliminarComentarioCommand command)
 ```
 
-**Problema:** Este endpoint está definido en el controlador pero **el código no compila**:
+**Problema:** Este es un **bug crítico** que impide la compilación del proyecto:
 - El tipo `EliminarComentarioCommand` no existe en el proyecto
 - Falta implementar el comando, el handler y el validador
 - El código actual genera error de compilación: `CS0246: The type or namespace name 'EliminarComentarioCommand' could not be found`
 
-**Impacto:** El proyecto no puede compilarse sin comentar o eliminar este endpoint.
+**Impacto:** El proyecto no puede compilarse en su estado actual sin comentar o eliminar este endpoint.
 
-**Acción Requerida:** Implementar `EliminarComentarioCommand` con su handler o comentar/eliminar el endpoint hasta que se implemente.
+**Prioridad:** 🔴 **Crítica** - Bloquea la compilación y despliegue.
+
+**Acción Requerida:** 
+1. Implementar `EliminarComentarioCommand` con su handler completo, O
+2. Comentar/eliminar el endpoint hasta que se implemente la funcionalidad
 
 ---
 
@@ -481,7 +485,7 @@ public async Task<IActionResult> EliminarComentario(Guid id, [FromBody] Eliminar
 
 | Prioridad | Issue | Archivo | Impacto |
 |-----------|-------|---------|---------|
-| 🔴 Alta | Endpoint no implementado (no compila) | `ComentariosController.cs` | Compilación |
+| 🔴 **Crítica** | Bug: Endpoint no implementado (no compila) | `ComentariosController.cs` | Bloquea compilación |
 | 🔴 Alta | Exposición de excepciones en producción | `ExceptionHandlingMiddleware.cs` | Seguridad |
 | 🟡 Media | Paginación no implementada | `ForosController.cs`, `HilosController.cs` | Performance |
 | 🟡 Media | Comentarios de bugs resueltos | `ForosController.cs` | Mantenibilidad |
