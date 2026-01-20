@@ -28,7 +28,7 @@ Este documento describe el **contrato de interfaz HTTP** del microservicio Forum
 ### Comentarios
 - [POST /api/hilos/{hiloId}/comentarios](#post-apihiloshiloidcomentarios) - Publicar comentario en un hilo
 - [GET /api/hilos/{hiloId}/comentarios](#get-apihiloshiloidcomentarios) - Listar comentarios de un hilo
-- [DELETE /api/hilos/{hiloId}/comentarios/{id}](#delete-apihiloshiloidcomentariosid) - Eliminar comentario
+- ~~[DELETE /api/hilos/{hiloId}/comentarios/{id}](#delete-apihiloshiloidcomentariosid)~~ - **NO IMPLEMENTADO** (código no compila)
 
 ---
 
@@ -392,13 +392,19 @@ Lista los comentarios de un hilo con paginación.
 
 ### DELETE /api/hilos/{hiloId}/comentarios/{id}
 
+⚠️ **ENDPOINT NO IMPLEMENTADO** - Este endpoint está definido en el código pero **no funciona** porque falta la implementación de `EliminarComentarioCommand`. El código actual no compila.
+
+**Estado:** Funcionalidad pendiente de implementación.
+
+**Diseño Esperado (cuando se implemente):**
+
 Elimina un comentario (soft delete). Solo el autor del comentario puede eliminarlo.
 
 **Path Parameters:**
 - `hiloId` (Guid) - ID del hilo
 - `id` (Guid) - ID del comentario
 
-**Request Body:**
+**Request Body Esperado:**
 ```json
 {
   "comentarioId": "9d0e1f2a-3456-789a-bcde-f123456789ab",
@@ -407,19 +413,20 @@ Elimina un comentario (soft delete). Solo el autor del comentario puede eliminar
 }
 ```
 
-**Validaciones:**
-- `comentarioId` del body debe coincidir con el `id` de la URL
-- Solo el autor (`usuarioId == autorId`) o un moderador puede eliminar
-
-**Response: 204 No Content**
+**Response Esperado: 204 No Content**
 
 (Sin cuerpo de respuesta)
 
-**Errors:**
+**Errors Esperados:**
 - `400 Bad Request` - El ID del comentario no coincide
 - `403 Forbidden` - Usuario no autorizado para eliminar
 - `404 Not Found` - Comentario no encontrado
 - `500 Internal Server Error` - Error inesperado
+
+**Nota:** Para usar este endpoint, primero debe implementarse:
+1. `Application/Commands/EliminarComentario/EliminarComentarioCommand.cs`
+2. `Application/Commands/EliminarComentario/EliminarComentarioHandler.cs`
+3. `Application/Commands/EliminarComentario/EliminarComentarioValidator.cs` (opcional)
 
 ---
 

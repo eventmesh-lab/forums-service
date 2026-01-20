@@ -272,12 +272,23 @@ docker run -d \
 ```
 
 #### Opción B: MongoDB nativo (Ubuntu/Debian)
-```bash
-# Importar clave pública
-wget -qO - https://www.mongodb.org/static/pgp/server-6.0.asc | sudo apt-key add -
 
-# Crear lista de sources
-echo "deb [ arch=amd64,arm64 ] https://repo.mongodb.org/apt/ubuntu focal/mongodb-org/6.0 multiverse" | sudo tee /etc/apt/sources.list.d/mongodb-org-6.0.list
+> ⚠️ **Nota:** Las instrucciones pueden variar según la versión de Ubuntu. A continuación se muestran comandos para Ubuntu 20.04/22.04.
+
+```bash
+# Para Ubuntu 22.04 (Jammy) - Instalar gnupg
+sudo apt-get install -y gnupg curl
+
+# Importar clave GPG de MongoDB (método actualizado)
+curl -fsSL https://www.mongodb.org/static/pgp/server-6.0.asc | \
+   sudo gpg -o /usr/share/keyrings/mongodb-server-6.0.gpg \
+   --dearmor
+
+# Crear lista de sources (Ubuntu 22.04)
+echo "deb [ arch=amd64,arm64 signed-by=/usr/share/keyrings/mongodb-server-6.0.gpg ] https://repo.mongodb.org/apt/ubuntu jammy/mongodb-org/6.0 multiverse" | sudo tee /etc/apt/sources.list.d/mongodb-org-6.0.list
+
+# Para Ubuntu 20.04, usar 'focal' en lugar de 'jammy'
+# echo "deb [ arch=amd64,arm64 signed-by=/usr/share/keyrings/mongodb-server-6.0.gpg ] https://repo.mongodb.org/apt/ubuntu focal/mongodb-org/6.0 multiverse" | sudo tee /etc/apt/sources.list.d/mongodb-org-6.0.list
 
 # Instalar MongoDB
 sudo apt update
@@ -286,6 +297,9 @@ sudo apt install -y mongodb-org
 # Iniciar el servicio
 sudo systemctl start mongod
 sudo systemctl enable mongod
+
+# Verificar que está corriendo
+sudo systemctl status mongod
 ```
 
 ---
