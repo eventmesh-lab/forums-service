@@ -376,6 +376,8 @@ var fixedCommand = command with { HiloId = id };
 
 **Acción Requerida:** Eliminar los comentarios de "Bug X" ya que están resueltos, para evitar confusión.
 
+> **Nota:** La eliminación de estos comentarios del código fuente está fuera del alcance de este PR de documentación, pero se recomienda hacerlo en un PR futuro de limpieza de código.
+
 ---
 
 ### 3. **Parámetros de paginación ignorados** 🟡
@@ -455,7 +457,7 @@ public void AgregarHilo(HiloDiscusion hilo)
 
 ---
 
-### 6. **Código muerto potencial: EliminarComentario** ⚪
+### 6. **Endpoint con implementación incompleta: EliminarComentario** 🔴
 
 **Archivo:** `ComentariosController.cs:45`
 
@@ -464,11 +466,14 @@ public void AgregarHilo(HiloDiscusion hilo)
 public async Task<IActionResult> EliminarComentario(Guid id, [FromBody] EliminarComentarioCommand command)
 ```
 
-**Observación:** Este endpoint está definido en el controlador pero:
-- No hay implementación de `EliminarComentarioCommand` o su handler en el código explorado
-- No está documentado en `docs/uso-api.md`
+**Problema:** Este endpoint está definido en el controlador pero **el código no compila**:
+- El tipo `EliminarComentarioCommand` no existe en el proyecto
+- Falta implementar el comando, el handler y el validador
+- El código actual genera error de compilación: `CS0246: The type or namespace name 'EliminarComentarioCommand' could not be found`
 
-**Acción Requerida:** Verificar si está implementado o si es funcionalidad pendiente.
+**Impacto:** El proyecto no puede compilarse sin comentar o eliminar este endpoint.
+
+**Acción Requerida:** Implementar `EliminarComentarioCommand` con su handler o comentar/eliminar el endpoint hasta que se implemente.
 
 ---
 
@@ -476,12 +481,12 @@ public async Task<IActionResult> EliminarComentario(Guid id, [FromBody] Eliminar
 
 | Prioridad | Issue | Archivo | Impacto |
 |-----------|-------|---------|---------|
+| 🔴 Alta | Endpoint no implementado (no compila) | `ComentariosController.cs` | Compilación |
 | 🔴 Alta | Exposición de excepciones en producción | `ExceptionHandlingMiddleware.cs` | Seguridad |
 | 🟡 Media | Paginación no implementada | `ForosController.cs`, `HilosController.cs` | Performance |
 | 🟡 Media | Comentarios de bugs resueltos | `ForosController.cs` | Mantenibilidad |
 | 🟡 Media | Casting inseguro de colecciones | `Foro.cs`, `HiloDiscusion.cs`, `Comentario.cs` | Encapsulación |
 | 🟠 Media-Baja | Validación de Tickets deshabilitada | `PublicarHiloHandler.cs` | Lógica de negocio |
-| ⚪ Baja | Endpoint potencialmente muerto | `ComentariosController.cs` | Mantenibilidad |
 
 ---
 
